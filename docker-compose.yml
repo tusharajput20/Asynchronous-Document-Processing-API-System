@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Redis - Job queue broker
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # FastAPI Web Application
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=sqlite:///./jobs.db
+    depends_on:
+      - redis
+    volumes:
+      - ./storage:/app/storage
+      - ./jobs.db:/app/jobs.db
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+  # RQ Worker - Background job processor
+  worker:
+    build: .
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=sqlite:///./jobs.db
+    depends_on:
+      - redis
+      - api
+    volumes:
+      - ./storage:/app/storage
+      - ./jobs.db:/app/jobs.db
+    command: rq worker doc_processing --url redis://redis:6379

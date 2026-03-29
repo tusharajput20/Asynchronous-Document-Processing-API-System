@@ -1,0 +1,4 @@
+This is a sample document for testing the asynchronous processing API.
+It contains some text to simulate a real document.
+The API should extract metadata and provide a summary.
+Testing job submission and status tracking.
